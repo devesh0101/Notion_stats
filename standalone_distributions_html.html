@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probability Distributions Guide</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .tab:hover {
+            background: #e5e7eb;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .card h3 {
+            color: #374151;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .formula {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .example-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .example-item {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .key-point {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0;
+            align-items: flex-start;
+        }
+        
+        .key-point::before {
+            content: "•";
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .slider-control {
+            margin: 15px 0;
+        }
+        
+        .slider-control label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .slider-control input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            outline: none;
+        }
+        
+        .slider-control input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+        
+        .info-box {
+            background: #eff6ff;
+            border: 2px solid #93c5fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .info-box.warning {
+            background: #fef3c7;
+            border-color: #fbbf24;
+        }
+        
+        .info-box.success {
+            background: #d1fae5;
+            border-color: #34d399;
+        }
+        
+        .stats-display {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+        
+        .distribution-content {
+            display: none;
+        }
+        
+        .distribution-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Probability Distributions Guide</h1>
+            <p>Interactive guide to understanding probability distributions with adjustable parameters</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showDistribution('normal')">Normal</button>
+            <button class="tab" onclick="showDistribution('binomial')">Binomial</button>
+            <button class="tab" onclick="showDistribution('poisson')">Poisson</button>
+            <button class="tab" onclick="showDistribution('exponential')">Exponential</button>
+            <button class="tab" onclick="showDistribution('uniform')">Uniform</button>
+        </div>
+        
+        <!-- Normal Distribution -->
+        <div id="normal" class="distribution-content active">
+            <div class="content">
+                <div>
+                    <div class="card">
+                        <h2>Normal Distribution</h2>
+                        <p>The bell curve - nature's favorite distribution!</p>
+                        
+                        <div class="formula">
+                            f(x) = (1/(σ√(2π))) × e^(-(x-μ)²/(2σ²))
+                        </div>
+                        
+                        <div class="slider-control">
+                            <label>Mean (μ): <span class="slider-value" id="normal-mean-val">0</span></label>
+                            <input type="range" id="normal-mean" min="-5" max="5" step="0.5" value="0" oninput="updateNormal()">
+                        </div>
+                        
+                        <div class="slider-control">
+                            <label>Std Dev (σ): <span class="slider-value" id="normal-std-val">1</span></label>
+                            <input type="range" id="normal-std" min="0.5" max="3" step="0.5" value="1" oninput="updateNormal()">
+                        </div>
+                        
+                        <div class="info-box">
+                            <strong>68-95-99.7 Rule:</strong>
+                            <div id="normal-rule"></div>
+                        </div>
+                        
+                        <h3>Key Points</h3>
+                        <div class="key-point">Bell-shaped and symmetric around mean (μ)</div>
+                        <div class="key-point">Mean = Median = Mode</div>
+                        <div class="key-point">68% within 1σ, 95% within 2σ, 99.7% within 3σ</div>
+                        <div class="key-point">Many natural phenomena follow this</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Real-World Examples</h3>
+                        <div class="example-list">
+                            <div class="example-item">Heights of people</div>
+                            <div class="example-item">IQ scores</div>
+                            <div class="example-item">Measurement errors</div>
+                            <div class="example-item">Test scores</div>
+                            <div class="example-item">Blood pressure</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Probability Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="normal-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Binomial Distribution -->
+        <div id="binomial" class="distribution-content">
+            <div class="content">
+                <div>
+                    <div class="card">
+                        <h2>Binomial Distribution</h2>
+                        <p>Count successes in fixed number of trials</p>
+                        
+                        <div class="formula">
+                            P(X=k) = C(n,k) × p^k × (1-p)^(n-k)
+                        </div>
+                        
+                        <div class="slider-control">
+                            <label>Trials (n): <span class="slider-value" id="binomial-n-val">10</span></label>
+                            <input type="range" id="binomial-n" min="5" max="20" step="1" value="10" oninput="updateBinomial()">
+                        </div>
+                        
+                        <div class="slider-control">
+                            <label>Probability (p): <span class="slider-value" id="binomial-p-val">0.5</span></label>
+                            <input type="range" id="binomial-p" min="0.1" max="0.9" step="0.1" value="0.5" oninput="updateBinomial()">
+                        </div>
+                        
+                        <div class="stats-display" id="binomial-stats"></div>
+                        
+                        <h3>Key Points</h3>
+                        <div class="key-point">Discrete distribution (whole numbers)</div>
+                        <div class="key-point">Fixed number of trials (n)</div>
+                        <div class="key-point">Same probability (p) each trial</div>
+                        <div class="key-point">Only two outcomes: success/failure</div>
+                        <div class="key-point">Trials are independent</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Real-World Examples</h3>
+                        <div class="example-list">
+                            <div class="example-item">Coin flips (count heads)</div>
+                            <div class="example-item">A/B testing conversions</div>
+                            <div class="example-item">Manufacturing defects</div>
+                            <div class="example-item">Survey responses</div>
+                            <div class="example-item">Free throw successes</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Probability Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="binomial-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Poisson Distribution -->
+        <div id="poisson" class="distribution-content">
+            <div class="content">
+                <div>
+                    <div class="card">
+                        <h2>Poisson Distribution</h2>
+                        <p>Count events in fixed time/space interval</p>
+                        
+                        <div class="formula">
+                            P(X=k) = (λ^k × e^(-λ)) / k!
+                        </div>
+                        
+                        <div class="slider-control">
+                            <label>Rate (λ): <span class="slider-value" id="poisson-lambda-val">3</span></label>
+                            <input type="range" id="poisson-lambda" min="1" max="10" step="1" value="3" oninput="updatePoisson()">
+                        </div>
+                        
+                        <div class="stats-display" id="poisson-stats"></div>
+                        
+                        <div class="info-box success">
+                            <strong>Special Property:</strong> E(X) = Var(X) = λ
+                        </div>
+                        
+                        <h3>Key Points</h3>
+                        <div class="key-point">Models count of rare events</div>
+                        <div class="key-point">Events occur independently</div>
+                        <div class="key-point">Average rate (λ) is constant</div>
+                        <div class="key-point">E(X) = Var(X) = λ</div>
+                        <div class="key-point">Good for rare events</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Real-World Examples</h3>
+                        <div class="example-list">
+                            <div class="example-item">Customer arrivals per hour</div>
+                            <div class="example-item">Website visits per minute</div>
+                            <div class="example-item">Emails received per day</div>
+                            <div class="example-item">Typos per page</div>
+                            <div class="example-item">Car accidents per week</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Probability Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="poisson-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Exponential Distribution -->
+        <div id="exponential" class="distribution-content">
+            <div class="content">
+                <div>
+                    <div class="card">
+                        <h2>Exponential Distribution</h2>
+                        <p>Time between events in Poisson process</p>
+                        
+                        <div class="formula">
+                            f(x) = λ × e^(-λx) for x ≥ 0
+                        </div>
+                        
+                        <div class="slider-control">
+                            <label>Rate (λ): <span class="slider-value" id="exp-lambda-val">1</span></label>
+                            <input type="range" id="exp-lambda" min="0.5" max="3" step="0.5" value="1" oninput="updateExponential()">
+                        </div>
+                        
+                        <div class="stats-display" id="exp-stats"></div>
+                        
+                        <div class="info-box warning">
+                            <strong>Memoryless Property:</strong><br>
+                            P(X > s + t | X > s) = P(X > t)<br>
+                            Past doesn't affect future!
+                        </div>
+                        
+                        <h3>Key Points</h3>
+                        <div class="key-point">Continuous distribution</div>
+                        <div class="key-point">Models time between events</div>
+                        <div class="key-point">Memoryless property</div>
+                        <div class="key-point">Related to Poisson distribution</div>
+                        <div class="key-point">Rate parameter λ (same as Poisson)</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Real-World Examples</h3>
+                        <div class="example-list">
+                            <div class="example-item">Time until next customer</div>
+                            <div class="example-item">Time between earthquakes</div>
+                            <div class="example-item">Component lifespan</div>
+                            <div class="example-item">Time until next phone call</div>
+                            <div class="example-item">Wait time in queue</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Probability Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="exp-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Uniform Distribution -->
+        <div id="uniform" class="distribution-content">
+            <div class="content">
+                <div>
+                    <div class="card">
+                        <h2>Uniform Distribution</h2>
+                        <p>All outcomes equally likely</p>
+                        
+                        <div class="formula">
+                            f(x) = 1/(b-a) for a ≤ x ≤ b
+                        </div>
+                        
+                        <div class="stats-display">
+                            E(X) = (a+b)/2<br>
+                            Var(X) = (b-a)²/12
+                        </div>
+                        
+                        <h3>Key Points</h3>
+                        <div class="key-point">All values equally probable</div>
+                        <div class="key-point">Flat distribution</div>
+                        <div class="key-point">Defined by range [a, b]</div>
+                        <div class="key-point">Continuous or discrete versions</div>
+                        <div class="key-point">Simplest probability distribution</div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Real-World Examples</h3>
+                        <div class="example-list">
+                            <div class="example-item">Random number generator</div>
+                            <div class="example-item">Roulette wheel spin</div>
+                            <div class="example-item">Random arrival time</div>
+                            <div class="example-item">Position on number line</div>
+                            <div class="example-item">Lottery numbers</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Probability Distribution</h2>
+                    <div class="chart-container">
+                        <canvas id="uniform-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+        
+        function showDistribution(name) {
+            // Hide all
+            document.querySelectorAll('.distribution-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show selected
+            document.getElementById(name).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function factorial(n) {
+            if (n <= 1) return 1;
+            return n * factorial(n - 1);
+        }
+        
+        function normalPDF(x, mean, std) {
+            return (1 / (std * Math.sqrt(2 * Math.PI))) * 
+                   Math.exp(-0.5 * Math.pow((x - mean) / std, 2));
+        }
+        
+        function binomialPMF(k, n, p) {
+            const coeff = factorial(n) / (factorial(k) * factorial(n - k));
+            return coeff * Math.pow(p, k) * Math.pow(1 - p, n - k);
+        }
+        
+        function poissonPMF(k, lambda) {
+            return (Math.pow(lambda, k) * Math.exp(-lambda)) / factorial(k);
+        }
+        
+        function exponentialPDF(x, lambda) {
+            return lambda * Math.exp(-lambda * x);
+        }
+        
+        function updateNormal() {
+            const mean = parseFloat(document.getElementById('normal-mean').value);
+            const std = parseFloat(document.getElementById('normal-std').value);
+            
+            document.getElementById('normal-mean-val').textContent = mean;
+            document.getElementById('normal-std-val').textContent = std;
+            
+            const rule = document.getElementById('normal-rule');
+            rule.innerHTML = `
+                • 68% within [${(mean - std).toFixed(2)}, ${(mean + std).toFixed(2)}]<br>
+                • 95% within [${(mean - 2*std).toFixed(2)}, ${(mean + 2*std).toFixed(2)}]<br>
+                • 99.7% within [${(mean - 3*std).toFixed(2)}, ${(mean + 3*std).toFixed(2)}]
+            `;
+            
+            const data = [];
+            const labels = [];
+            for (let x = mean - 4*std; x <= mean + 4*std; x += 0.2) {
+                labels.push(x.toFixed(1));
+                data.push(normalPDF(x, mean, std));
+            }
+            
+            updateChart('normal-chart', labels, data, 'Normal Distribution', 'line');
+        }
+        
+        function updateBinomial() {
+            const n = parseInt(document.getElementById('binomial-n').value);
+            const p = parseFloat(document.getElementById('binomial-p').value);
+            
+            document.getElementById('binomial-n-val').textContent = n;
+            document.getElementById('binomial-p-val').textContent = p;
+            
+            const mean = n * p;
+            const variance = n * p * (1 - p);
+            document.getElementById('binomial-stats').innerHTML = 
+                `E(X) = ${mean.toFixed(2)}<br>Var(X) = ${variance.toFixed(2)}`;
+            
+            const data = [];
+            const labels = [];
+            for (let k = 0; k <= n; k++) {
+                labels.push(k.toString());
+                data.push(binomialPMF(k, n, p));
+            }
+            
+            updateChart('binomial-chart', labels, data, 'Binomial Distribution', 'bar');
+        }
+        
+        function updatePoisson() {
+            const lambda = parseInt(document.getElementById('poisson-lambda').value);
+            
+            document.getElementById('poisson-lambda-val').textContent = lambda;
+            document.getElementById('poisson-stats').innerHTML = 
+                `E(X) = ${lambda}<br>Var(X) = ${lambda}`;
+            
+            const data = [];
+            const labels = [];
+            const maxK = Math.min(20, lambda * 3);
+            for (let k = 0; k <= maxK; k++) {
+                labels.push(k.toString());
+                data.push(poissonPMF(k, lambda));
+            }
+            
+            updateChart('poisson-chart', labels, data, 'Poisson Distribution', 'bar');
+        }
+        
+        function updateExponential() {
+            const lambda = parseFloat(document.getElementById('exp-lambda').value);
+            
+            document.getElementById('exp-lambda-val').textContent = lambda;
+            
+            const mean = 1 / lambda;
+            const variance = 1 / (lambda * lambda);
+            document.getElementById('exp-stats').innerHTML = 
+                `E(X) = ${mean.toFixed(2)}<br>Var(X) = ${variance.toFixed(2)}`;
+            
+            const data = [];
+            const labels = [];
+            for (let x = 0; x <= 5/lambda; x += 0.1) {
+                labels.push(x.toFixed(1));
+                data.push(exponentialPDF(x, lambda));
+            }
+            
+            updateChart('exp-chart', labels, data, 'Exponential Distribution', 'line');
+        }
+        
+        function updateUniform() {
+            const a = 0, b = 10;
+            const height = 1 / (b - a);
+            
+            const data = [];
+            const labels = [];
+            
+            for (let x = a - 2; x < a; x += 0.5) {
+                labels.push(x.toFixed(1));
+                data.push(0);
+            }
+            for (let x = a; x <= b; x += 0.5) {
+                labels.push(x.toFixed(1));
+                data.push(height);
+            }
+            for (let x = b + 0.5; x <= b + 2; x += 0.5) {
+                labels.push(x.toFixed(1));
+                data.push(0);
+            }
+            
+            updateChart('uniform-chart', labels, data, 'Uniform Distribution', 'line');
+        }
+        
+        function updateChart(chartId, labels, data, title, type) {
+            const ctx = document.getElementById(chartId);
+            
+            if (charts[chartId]) {
+                charts[chartId].destroy();
+            }
+            
+            charts[chartId] = new Chart(ctx, {
+                type: type,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Probability',
+                        data: data,
+                        backgroundColor: 'rgba(102, 126, 234, 0.5)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        fill: type === 'line'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: title,
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Probability'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Value'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initialize all charts
+        updateNormal();
+        updateBinomial();
+        updatePoisson();
+        updateExponential();
+        updateUniform();
+    </script>
+</body>
+</html>
